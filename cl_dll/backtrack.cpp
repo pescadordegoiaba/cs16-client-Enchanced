@@ -22,6 +22,7 @@
 #include "sakura_more.h"
 #include "cl_util.h"
 #include "backtrack_cfg.h"
+#include "ui/hub_menu.h"
 
 #define BT_X( var, name, def, lo, hi, ar, desc ) static cvar_t *cv_##var;
 BT_CVAR_LIST( BT_X )
@@ -247,12 +248,23 @@ void Backtrack_Tick( void )
 	 * mantem o cl_fakelag acompanhando o delay escolhido.
 	 * So liga enquanto esta atirando: fakelag parado a toa deixa o
 	 * movimento impreciso. Ao sair, devolve os valores originais.
+	 *
+	 * Enquanto o HUB esta aberto, nao briga com os sliders: escrever
+	 * cl_fakelag_limit a cada frame faz a barra piscar entre o valor
+	 * do usuario e o alvo do sync.
 	 */
 	{
 		int delay = Backtrack_LastDelay();
 		int target;
 
-		if( On( cv_sync_fakelag, 0 ) && delay > 0 && g_attacking )
+		if( Hub_IsOpen() && g_flOwned )
+		{
+			gEngfuncs.Cvar_SetValue( "cl_fakelag", g_flOldEnable );
+			gEngfuncs.Cvar_SetValue( "cl_fakelag_limit", g_flOldLimit );
+			gEngfuncs.Cvar_SetValue( "cl_fakelag_type", g_flOldType );
+			g_flOwned = 0;
+		}
+		else if( !Hub_IsOpen() && On( cv_sync_fakelag, 0 ) && delay > 0 && g_attacking )
 		{
 			if( !g_flOwned )
 			{

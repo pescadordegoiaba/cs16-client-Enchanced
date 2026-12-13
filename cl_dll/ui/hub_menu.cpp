@@ -48,6 +48,20 @@ static int g_open;
 static int g_cat = CAT_LEGIT;
 static int g_sub[CAT_COUNT];
 
+/* numero real de sub-tabs da categoria (evita indice fora do array) */
+static int Hub_SubCount( int cat )
+{
+	int n = 0;
+
+	if( cat < 0 || cat >= CAT_COUNT )
+		return 1;
+
+	while( kSubTabs[cat][n] )
+		n++;
+
+	return n > 0 ? n : 1;
+}
+
 /* ------------------------------------------------------------------ */
 /* partes do corpo (ordem do menu do Sakura)                          */
 /* ------------------------------------------------------------------ */
@@ -726,6 +740,8 @@ static void DrawHub( void * )
 
 		/* sub-tabs a esquerda */
 		ImGui::SetCursorPos( ImVec2( 10, UI::kContentY ) );
+		if( g_sub[g_cat] >= Hub_SubCount( g_cat ))
+			g_sub[g_cat] = 0;
 		for( i = 0; kSubTabs[g_cat][i]; i++ )
 		{
 			if( UI::SubTab( kSubTabs[g_cat][i], g_sub[g_cat] == i ) )
@@ -791,6 +807,9 @@ void Hub_ShowTab( int cat, int sub )
 	if( sub < 0 )
 		return;
 
+	if( sub >= Hub_SubCount( cat ))
+		sub = 0;
+
 	g_cat = cat;
 	g_sub[cat] = sub;
 }
@@ -847,12 +866,16 @@ int Hub_Key( int down, int keynum )
 
 	if( down && keynum == K_LEFTARROW )
 	{
-		g_sub[g_cat] = ( g_sub[g_cat] + 15 ) % 16;
+		int n = Hub_SubCount( g_cat );
+
+		g_sub[g_cat] = ( g_sub[g_cat] + n - 1 ) % n;
 		return 0;
 	}
 	if( down && keynum == K_RIGHTARROW )
 	{
-		g_sub[g_cat] = ( g_sub[g_cat] + 1 ) % 16;
+		int n = Hub_SubCount( g_cat );
+
+		g_sub[g_cat] = ( g_sub[g_cat] + 1 ) % n;
 		return 0;
 	}
 	if( down && keynum == K_UPARROW )

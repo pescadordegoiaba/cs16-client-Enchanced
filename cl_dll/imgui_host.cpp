@@ -35,6 +35,7 @@ float g_last_time = 0.0f;
 bool g_shift = false;
 bool g_ctrl = false;
 bool g_alt = false;
+bool g_mouseDown[5];
 
 void SyncCursorCvar( void )
 {
@@ -136,6 +137,7 @@ void FeedKey( int down, int keynum )
 	}
 	if( keynum >= K_MOUSE1 && keynum <= K_MOUSE5 )
 	{
+		g_mouseDown[keynum - K_MOUSE1] = ( down != 0 );
 		io.AddMouseButtonEvent( keynum - K_MOUSE1, down != 0 );
 		return;
 	}
@@ -247,10 +249,19 @@ void ImGui_UnregisterPanel( int id )
 void ImGui_SetOpen( int open )
 {
 	int next = open ? 1 : 0;
+	int b;
 
 	g_open = next;
 	if( !g_open )
 		g_shift = g_ctrl = g_alt = false;
+
+	/* menu reabrindo: zera botoes, drag antigo nao pode vazar pra dentro */
+	if( next )
+	{
+		for( b = 0; b < 5; b++ )
+			g_mouseDown[b] = false;
+	}
+
 	SyncCursorCvar();
 }
 
@@ -335,10 +346,23 @@ void ImGui_Frame( void )
 
 	int mx = 0;
 	int my = 0;
+	int b;
+
 	gEngfuncs.GetMousePosition( &mx, &my );
 	io.AddMousePosEvent( (float)mx, (float)my );
-	// A seta visivel e a do motor (evdev), a mesma da interface nativa.
-	io.MouseDrawCursor = false;
+
+	/*
+	 * Reafirma o estado dos botoes todo frame: se um down ou up se
+	 * perder no caminho, o ImGui fica com o botao preso, para de
+	 * aceitar clicks e arrasta slider sozinho. O re-assert corrige
+	 * no frame seguinte.
+	 */
+	for( b = 0; b < 5; b++ )
+		io.AddMouseButtonEvent( b, g_mouseDown[b] );
+	// A seta do motor (evdev) nem sempre aparece com o menu aberto.
+	// Desenhar o cursor dentro do ImGui garante a seta em qualquer
+	// backend, e ela some sozinha quando o menu fecha.
+	io.MouseDrawCursor = true;
 
 	ImGui_ImplOpenGL2_NewFrame();
 	ImGui::NewFrame();

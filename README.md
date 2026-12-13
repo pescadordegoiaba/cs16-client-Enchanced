@@ -14,6 +14,18 @@ Este README documenta apenas Windows e Linux. Plataformas fora desse alvo foram 
 
 ### 2026-12-13
 
+#### HUB F6: sliders que piscam e clicks que param de funcionar
+
+- `cl_dll/ui/hub_menu.cpp`: a navegacao por setas usava `% 16`, mas as categorias tem de 5 a 9 sub-tabs. Depois de algumas setas o indice passava do fim do array e o loop de sub-tabs lia memoria alem do NULL, desenhando lixo sobre o conteudo (barras piscando, clicks sem efeito). Agora o limite e o numero real de tabs da categoria (`Hub_SubCount`), com clamp ao abrir e ao trocar de categoria.
+- `cl_dll/backtrack.cpp`: com "Sincronizar com fakelag" ligado, o modulo reescrevia `cl_fakelag_limit` a cada frame enquanto atirava, brigando com o slider do HUB e fazendo a barra piscar entre dois valores. Enquanto o HUB esta aberto o sync devolve os valores originais e para de escrever; retoma so com o menu fechado.
+- `cl_dll/imgui_host.cpp`: o estado dos botoes do mouse agora e reafirmado todo frame no ImGui (`g_mouseDown`). Se um down/up se perde no caminho de eventos, o ImGui ficava com o botao preso: parava de aceitar clicks e arrastava slider sozinho. Ao reabrir o menu os botoes zeram, para drag antigo nao vazar.
+
+#### Cursor do HUB
+
+- `cl_dll/imgui_host.cpp`: o HUB agora desenha o cursor pelo proprio ImGui (`io.MouseDrawCursor`), junto do frame do menu. A seta do motor (evdev) nem sempre aparece com o menu aberto; essa sai garantida e some quando o menu fecha.
+
+### 2026-12-13
+
 #### Laser 3D do tiro
 
 - `cl_dll/bullet_laser.cpp`: laser vermelho neon no mundo, no mesmo segmento do trace de `EV_HLDM_FireBullets`. Rifles usam o spread sincronizado (`fparam1`/`fparam2`). Shotgun gera um feixe por chumbo. Penetracao segue a reta ate o ultimo impacto.
