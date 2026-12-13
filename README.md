@@ -12,6 +12,16 @@ Este README documenta apenas Windows e Linux. Plataformas fora desse alvo foram 
 
 ## Alteracoes Do Fork Por Data
 
+### 2026-12-13
+
+#### Laser 3D do tiro
+
+- `cl_dll/bullet_laser.cpp`: laser vermelho neon no mundo, no mesmo segmento do trace de `EV_HLDM_FireBullets`. Rifles usam o spread sincronizado (`fparam1`/`fparam2`). Shotgun gera um feixe por chumbo. Penetracao segue a reta ate o ultimo impacto.
+- O tubo e as fitas sao desenhados em `HUD_DrawTransparentTriangles` (`cl_dll/tri.cpp`), com profundidade ligada, para a parede cortar o feixe. A espessura tem piso em espaco de tela para nao virar um fio no fundo do mapa.
+- Comeca cerca de 24 unidades a frente da camera, na mesma direcao da bala, para nao nascer dentro do olho.
+- `bullet_tracer 0` desliga. `bullet_tracer 1` liga. `bullet_laser_scale` (arquivo, 0.35 a 3) engrossa o feixe e a luz vermelha do impacto.
+- O tracer antigo em `ev_cs16.cpp` passava cor 0-255 para uma API 0-1 e durava 0.05 s. Foi substituido por esta chamada.
+
 ### 2026-10-19
 
 #### HUB unico (F6)

@@ -41,6 +41,7 @@
 #include "pm_shared.h"
 #include "com_weapons.h"
 #include "draw_util.h"
+#include "bullet_laser.h"
 
 extern float g_flRoundTime;
 
@@ -564,37 +565,8 @@ void EV_DescribeBulletTypeParameters(int iBulletType, int &iPenetrationPower, fl
 
 static void EV_BulletTracer( int idx, const Vector &src, const Vector &end, const Vector &dir )
 {
-	static cvar_t *bullet_tracer;
-	static int sprite;
-
-	if( !bullet_tracer )
-		bullet_tracer = gEngfuncs.pfnGetCvarPointer( "bullet_tracer" );
-	if( !bullet_tracer || bullet_tracer->value <= 0.0f )
-		return;
-
-	if( !sprite )
-		sprite = gEngfuncs.pEventAPI->EV_FindModelIndex( "sprites/laserbeam.spr" );
-	if( !sprite )
-		return;
-
-	Vector start = src;
-	if( EV_IsLocal( idx ) )
-		VectorMA( src, 28.0f, dir, start );
-
-	gEngfuncs.pEfxAPI->R_BeamPoints(
-		start,
-		(float *)&end.x,
-		sprite,
-		0.05f,
-		0.45f,
-		0.0f,
-		200.0f,
-		0.0f,
-		0,
-		0.0f,
-		255.0f,
-		214.0f,
-		120.0f );
+	/* end já é o impacto do trace com spread (e penetração). */
+	BulletLaser_Spawn( idx, src, end, dir );
 }
 
 /*

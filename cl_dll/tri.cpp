@@ -15,6 +15,7 @@
 #include "cl_entity.h"
 #include "triangleapi.h"
 #include "rain.h"
+#include "bullet_laser.h"
 
 extern int g_iWaterLevel;
 
@@ -73,4 +74,6 @@ void DLLEXPORT HUD_DrawTransparentTriangles( void )
 		DrawRain();
 		DrawFXObjects();
 	}
+
+	BulletLaser_Draw();
 }
