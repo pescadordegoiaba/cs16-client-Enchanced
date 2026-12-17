@@ -12,6 +12,32 @@ Este README documenta apenas Windows e Linux. Plataformas fora desse alvo foram 
 
 ## Alteracoes Do Fork Por Data
 
+### 2026-12-17
+
+#### Mira na partida
+
+- `cl_dll/ammo.cpp`: com a mira avancada ligada, gap negativo virava um retangulo preenchido. O gap agora nao passa de zero.
+- O contorno preto era desenhado por cima da cor e, com 4 pixels, cobria a mira. O contorno sai antes da cor e fica no maximo em 2 pixels.
+- `xhair_dynamic_scale` em 0 congelava o movimento e o recuo do tiro. O padrao passou a 1. Espessura padrao 1, contorno 0, gap 0.
+
+#### HUB: tecla da mira e do backtrack
+
+- `cl_dll/ui/ui_theme.cpp`: clique em definir abre a captura. A tecla seguinte grava a cvar. Esc cancela. O botao do mouse nao cancela.
+- `cl_dll/ui/hub_menu.cpp`: a aba Teclas tem mira (`cl_aim_mode`, `cl_aim_key`), backtrack (`cl_bt_trigger_mode`, `cl_bt_key`) e limpar historico (`cl_bt_reset_key`).
+- `cl_dll/backtrack.cpp`: a tecla do backtrack e a propria `cl_bt_key`. Nao usa mais a tecla da mira.
+
+#### Overlay do ImGui
+
+- `cl_dll/imgui_host.cpp`: `ImGui_SetOverlay` desenha paineis sem prender o mouse nem as binds. `ImGui_SetCursor` liga a seta do ImGui sem abrir o HUB.
+
+#### Interpretador de HUD
+
+- `cl_dll/hud_html.cpp`: le um HTML e um CSS pequenos (div, flex, cor, borda, hover) e desenha no HUD. Nao tem menu ligado e nao executa JavaScript.
+
+#### Menu do lobby
+
+- O submenu `3rdparty/mainui_cpp` (branch `hud-settings`) ganhou a captura de tecla em Options > Controls, o clique de Hud Settings que nao abre mais Controls, e a pagina Crosshair com preview ao vivo. Detalhe no README desse repositorio.
+
 ### 2026-12-13
 
 #### HUB F6: sliders que piscam e clicks que param de funcionar

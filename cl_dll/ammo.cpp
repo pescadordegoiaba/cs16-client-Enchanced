@@ -305,11 +305,11 @@ int CHudAmmo::Init(void)
 	xhair_enable = CVAR_CREATE( "xhair_enable", "0", FCVAR_ARCHIVE );
 	xhair_gap = CVAR_CREATE( "xhair_gap", "0", FCVAR_ARCHIVE );
 	xhair_size = CVAR_CREATE( "xhair_size", "4", FCVAR_ARCHIVE );
-	xhair_thick = CVAR_CREATE( "xhair_thick", "0", FCVAR_ARCHIVE );
+	xhair_thick = CVAR_CREATE( "xhair_thick", "1", FCVAR_ARCHIVE );
 	xhair_pad = CVAR_CREATE( "xhair_pad", "0", FCVAR_ARCHIVE );
 	xhair_dot = CVAR_CREATE( "xhair_dot", "0", FCVAR_ARCHIVE );
 	xhair_t = CVAR_CREATE( "xhair_t", "0", FCVAR_ARCHIVE );
-	xhair_dynamic_scale = CVAR_CREATE( "xhair_dynamic_scale", "0", FCVAR_ARCHIVE );
+	xhair_dynamic_scale = CVAR_CREATE( "xhair_dynamic_scale", "1", FCVAR_ARCHIVE );
 	xhair_gap_useweaponvalue = CVAR_CREATE( "xhair_gap_useweaponvalue", "0", FCVAR_ARCHIVE );
 	xhair_dynamic_move = CVAR_CREATE( "xhair_dynamic_move", "1", FCVAR_ARCHIVE );
 
@@ -1441,7 +1441,7 @@ float CHudAmmo::GetCrosshairGap( int weaponId )
 
 	xhairGap = max( xhairGap, minGap );
 
-	return xhairGap + xhair_gap->value;
+	return max( 0.f, xhairGap + xhair_gap->value );
 }
 
 void CHudAmmo::DrawCrosshairSection( int _x0, int _y0, int _x1, int _y1 )
@@ -1544,6 +1544,24 @@ void CHudAmmo::DrawCrosshair( int weaponId )
 	else
 		gEngfuncs.pTriAPI->RenderMode( kRenderTransAlpha );
 
+	/* outline first, so the color stays on top and never becomes a black box */
+	if ( xhair_pad->value > 0 && gap >= 0 )
+	{
+		int pad = (int)xhair_pad->value;
+		if ( pad > 2 )
+			pad = 2;
+
+		if ( xhair_dot->value )
+			DrawCrosshairPadding( pad, x0, y0, x1, y1 );
+
+		if ( !xhair_t->value )
+			DrawCrosshairPadding( pad, x0, outer.top, x1, inner.top );
+
+		DrawCrosshairPadding( pad, x0, inner.bottom, x1, outer.bottom );
+		DrawCrosshairPadding( pad, outer.left, y0, inner.left, y1 );
+		DrawCrosshairPadding( pad, inner.right, y0, outer.right, y1 );
+	}
+
 	if ( xhair_dot->value )
 		DrawCrosshairSection( x0, y0, x1, y1 );
 
@@ -1556,23 +1574,6 @@ void CHudAmmo::DrawCrosshair( int weaponId )
 
 	if ( xhair_additive->value )
 		gEngfuncs.pTriAPI->RenderMode( kRenderTransAlpha );
-
-	/* draw padding if wanted */
-	if ( xhair_pad->value )
-	{
-		/* don't scale this */
-		int pad = (int)xhair_pad->value;
-
-		if ( xhair_dot->value )
-			DrawCrosshairPadding( pad, x0, y0, x1, y1 );
-
-		if ( !xhair_t->value )
-			DrawCrosshairPadding( pad, x0, outer.top, x1, inner.top );
-
-		DrawCrosshairPadding( pad, x0, inner.bottom, x1, outer.bottom );
-		DrawCrosshairPadding( pad, outer.left, y0, inner.left, y1 );
-		DrawCrosshairPadding( pad, inner.right, y0, outer.right, y1 );
-	}
 }
 
 void CHudAmmo::DrawCrosshair()

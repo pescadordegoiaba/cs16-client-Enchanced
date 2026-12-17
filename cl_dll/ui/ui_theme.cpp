@@ -3,6 +3,7 @@
 
 #include "hud.h"
 #include "cl_util.h"
+#include "keydefs.h"
 #include "imgui.h"
 #include "ui_theme.h"
 
@@ -182,20 +183,100 @@ namespace UI
 		return false;
 	}
 
+	static char s_capture[64];
+
+	static const char *KeyName( int key )
+	{
+		static char buf[16];
+
+		if( key >= 'a' && key <= 'z' )
+		{
+			buf[0] = (char)( key - 'a' + 'A' );
+			buf[1] = 0;
+			return buf;
+		}
+		if( key >= '0' && key <= '9' )
+		{
+			buf[0] = (char)key;
+			buf[1] = 0;
+			return buf;
+		}
+		switch( key )
+		{
+		case K_TAB: return "TAB";
+		case K_ENTER: return "ENTER";
+		case K_ESCAPE: return "ESC";
+		case K_SPACE: return "SPACE";
+		case K_BACKSPACE: return "BACKSPACE";
+		case K_UPARROW: return "SETA CIMA";
+		case K_DOWNARROW: return "SETA BAIXO";
+		case K_LEFTARROW: return "SETA ESQ";
+		case K_RIGHTARROW: return "SETA DIR";
+		case K_ALT: return "ALT";
+		case K_CTRL: return "CTRL";
+		case K_SHIFT: return "SHIFT";
+		case K_INS: return "INS";
+		case K_DEL: return "DEL";
+		case K_PGDN: return "PGDN";
+		case K_PGUP: return "PGUP";
+		case K_HOME: return "HOME";
+		case K_END: return "END";
+		case K_MWHEELDOWN: return "SCROLL BAIXO";
+		case K_MWHEELUP: return "SCROLL CIMA";
+		case K_MOUSE1: return "MOUSE1";
+		case K_MOUSE2: return "MOUSE2";
+		case K_MOUSE3: return "MOUSE3";
+		case K_MOUSE4: return "MOUSE4";
+		case K_MOUSE5: return "MOUSE5";
+		default: break;
+		}
+		if( key >= K_F1 && key <= K_F12 )
+		{
+			snprintf( buf, sizeof( buf ), "F%d", key - K_F1 + 1 );
+			return buf;
+		}
+		snprintf( buf, sizeof( buf ), "tecla %d", key );
+		return buf;
+	}
+
 	bool KeyBind( const char *cvar, const char *label )
 	{
-		char buf[32];
+		char id[96];
 		int key = (int)Get( cvar, 0 );
+		int waiting = s_capture[0] && !strcmp( s_capture, cvar );
 
-		if( key > 0 )
-			snprintf( buf, sizeof( buf ), "tecla %d", key );
+		if( waiting )
+			snprintf( id, sizeof( id ), "pressione...##kb_%s", cvar );
+		else if( key > 0 )
+			snprintf( id, sizeof( id ), "%s##kb_%s", KeyName( key ), cvar );
 		else
-			snprintf( buf, sizeof( buf ), "definir" );
+			snprintf( id, sizeof( id ), "definir##kb_%s", cvar );
 
 		ImGui::TextUnformatted( label );
 		ImGui::SameLine( 190 );
 		ImGui::SetNextItemWidth( -1 );
 
-		return ImGui::Button( buf, ImVec2( -1, 0 ) );
+		if( ImGui::Button( id, ImVec2( -1, 0 ) ) )
+		{
+			snprintf( s_capture, sizeof( s_capture ), "%s", cvar );
+			return true;
+		}
+		return false;
+	}
+
+	int CaptureKey( int down, int keynum )
+	{
+		if( !s_capture[0] )
+			return 0;
+		if( !down )
+			return 1;
+		if( keynum == K_ESCAPE )
+		{
+			s_capture[0] = 0;
+			return 1;
+		}
+		Set( s_capture, (float)keynum );
+		s_capture[0] = 0;
+		return 1;
 	}
 } /* namespace UI */

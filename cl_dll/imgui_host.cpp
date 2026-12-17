@@ -29,6 +29,8 @@ Panel g_panels[kMaxPanels];
 int g_next_id = 1;
 int g_open = 0;
 int g_menu_open = 0;
+int g_overlay = 0;
+int g_cursor = 0;
 int g_ready = 0;
 int g_gl = 0;
 float g_last_time = 0.0f;
@@ -39,7 +41,7 @@ bool g_mouseDown[5];
 
 void SyncCursorCvar( void )
 {
-	int active = g_open || g_menu_open;
+	int active = g_open || g_menu_open || g_cursor;
 	if( !gEngfuncs.Cvar_SetValue )
 		return;
 	gEngfuncs.Cvar_SetValue( "cl_imgui_mouse", active ? 1.0f : 0.0f );
@@ -278,6 +280,21 @@ void ImGui_SetMenuOpen( int open )
 	SyncCursorCvar();
 }
 
+void ImGui_SetOverlay( int on )
+{
+	/* desenha paineis sem prender o mouse nem as binds do jogo */
+	g_overlay = on ? 1 : 0;
+}
+
+void ImGui_SetCursor( int on )
+{
+	int next = on ? 1 : 0;
+	if( g_cursor == next )
+		return;
+	g_cursor = next;
+	SyncCursorCvar();
+}
+
 void ImGui_Init( void )
 {
 	/* sem comando de console: a interface so abre pelos paineis (HUB/F6) */
@@ -305,7 +322,7 @@ void ImGui_VidInit( void )
 
 void ImGui_Frame( void )
 {
-	if( !g_open && !g_menu_open && !ImGuiScore_Active() )
+	if( !g_open && !g_menu_open && !g_overlay && !ImGuiScore_Active() )
 	{
 		SyncCursorCvar();
 		return;
@@ -334,7 +351,7 @@ void ImGui_Frame( void )
 	io.DeltaTime = dt;
 
 	float scale = 1.0f;
-	if( g_open )
+	if( g_open || g_overlay )
 	{
 		scale = h / 720.0f;
 		if( scale < 1.0f )
@@ -362,7 +379,7 @@ void ImGui_Frame( void )
 	// A seta do motor (evdev) nem sempre aparece com o menu aberto.
 	// Desenhar o cursor dentro do ImGui garante a seta em qualquer
 	// backend, e ela some sozinha quando o menu fecha.
-	io.MouseDrawCursor = true;
+	io.MouseDrawCursor = ( g_open || g_menu_open || g_cursor ) ? true : false;
 
 	ImGui_ImplOpenGL2_NewFrame();
 	ImGui::NewFrame();

@@ -39,6 +39,8 @@ namespace UI
 	bool Slider( const char *cvar, const char *label, float lo, float hi, const char *fmt );
 	bool Combo( const char *cvar, const char *label, const char *items );
 	bool KeyBind( const char *cvar, const char *label );
+	/* 1 se a tecla foi da captura (o jogo nao deve executa-la). */
+	int  CaptureKey( int down, int keynum );
 	void Section( const char *title );
 
 	/* cvars */

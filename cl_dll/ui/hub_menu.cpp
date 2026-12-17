@@ -534,10 +534,13 @@ static void TabServers( void )
 
 static void TabKeybinds( void )
 {
-	UI::Section( "Teclas do HUB" );
+	UI::Section( "Teclas" );
+	UI::Combo( "cl_aim_mode", "Mira", "Sempre\0So ao atirar\0Tecla\0" );
 	UI::KeyBind( "cl_aim_key", "Tecla da mira" );
-	UI::Combo( "cl_aim_mode", "Modo da mira", "Sempre\0So ao atirar\0Tecla\0" );
-	Hint( "A captura de tecla sera habilitada na proxima fase." );
+	UI::Combo( "cl_bt_trigger_mode", "Backtrack", "Sempre\0So ao atirar\0Tecla\0" );
+	UI::KeyBind( "cl_bt_key", "Tecla do backtrack" );
+	UI::KeyBind( "cl_bt_reset_key", "Limpar historico" );
+	Hint( "Clique em definir e aperte a tecla. Esc cancela." );
 }
 
 static void TabPlayerList( void )
@@ -856,6 +859,9 @@ int Hub_Key( int down, int keynum )
 
 	if( !g_open )
 		return 1;
+
+	if( UI::CaptureKey( down, keynum ) )
+		return 0;
 
 	if( keynum == K_ESCAPE )
 	{

@@ -28,6 +28,8 @@
 BT_CVAR_LIST( BT_X )
 #undef BT_X
 
+static int g_btKeyHeld;
+
 static bt_buffer_s g_bt;
 static double g_lastRecord;
 static double g_lastAimTime;
@@ -359,7 +361,7 @@ int Backtrack_GetPoint( int player, int part, float out[3], int *out_ms )
 	flt.visible = flt.visible_only ? Aimbot_PointVisible( q.eye, out, player, On( cv_ignore_walls, 0 )) : 1;
 	flt.attacking = g_attacking;
 	flt.trigger_mode = (int)CV( cv_trigger_mode, 0.f );
-	flt.key_held = Aimbot_KeyHeld();
+	flt.key_held = g_btKeyHeld;
 
 	if( !Bt_FilterAccepts( &flt ))
 		return 0;
@@ -533,6 +535,9 @@ void Backtrack_Commands( void )
 
 int Backtrack_Key( int down, int keynum )
 {
+	if( keynum > 0 && keynum == (int)CV( cv_key, 0.f ) )
+		g_btKeyHeld = down ? 1 : 0;
+
 	if( down && keynum > 0 && keynum == (int)CV( cv_reset_key, 0.f ))
 	{
 		Backtrack_Reset();

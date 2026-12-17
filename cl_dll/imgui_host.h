@@ -37,6 +37,8 @@ int  ImGui_PanelCount( void );
 void ImGui_SetOpen( int open );
 int  ImGui_IsOpen( void );
 void ImGui_SetMenuOpen( int open );
+void ImGui_SetOverlay( int on );
+void ImGui_SetCursor( int on );
 
 void ImGui_Init( void );
 void ImGui_Shutdown( void );
