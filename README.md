@@ -14,6 +14,13 @@ Este README documenta apenas Windows e Linux. Plataformas fora desse alvo foram 
 
 ### 2026-12-17
 
+#### Menu de skins em HTML
+
+- `cl_dll/skin_overlay.cpp`: overlay aberto com F7 ou `skin_menu`. A pagina e HTML/CSS desenhada pelo interpretador do HUD. Nao ha JavaScript: o clique no id do botao chama o C++.
+- A coluna da esquerda lista as armas de `skin_model_*`. A da direita varre `cstrike/models/mod/<arma>/<pasta>/v_<arma>.mdl`.
+- Clicar na pasta aplica a skin (`skin_model_<arma>_set`). "Padrao do jogo" faz o reset. "Escanear" relê a pasta. A rodinha troca a pagina. Esc fecha.
+- `cl_dll/skin_model.cpp`: a varredura e a troca saem por `SkinModel_MenuScan` e `SkinModel_MenuSelect`, as mesmas funcoes dos comandos de console.
+
 #### Mira na partida
 
 - `cl_dll/ammo.cpp`: com a mira avancada ligada, gap negativo virava um retangulo preenchido. O gap agora nao passa de zero.
@@ -32,7 +39,7 @@ Este README documenta apenas Windows e Linux. Plataformas fora desse alvo foram 
 
 #### Interpretador de HUD
 
-- `cl_dll/hud_html.cpp`: le um HTML e um CSS pequenos (div, flex, cor, borda, hover) e desenha no HUD. Nao tem menu ligado e nao executa JavaScript.
+- `cl_dll/hud_html.cpp`: le um HTML e um CSS pequenos (div, flex, cor, borda, hover) e desenha no HUD. Nao executa JavaScript. O menu de skins usa essa pagina.
 
 #### Menu do lobby
 

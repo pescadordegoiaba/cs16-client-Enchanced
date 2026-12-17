@@ -617,3 +617,85 @@ const char *SkinModel_ResolveViewModel(const char *defaultViewModel)
 	g_ResolvedViewModel = state.entries[state.selected].viewModelRel;
 	return g_ResolvedViewModel.c_str();
 }
+
+static int MenuModels( const char **out, int cap )
+{
+	int n = 0;
+
+	for( size_t i = 0; i < ARRAYSIZE( g_SkinWeapons ); ++i )
+	{
+		int dup = 0;
+		for( int j = 0; j < n; ++j )
+		{
+			if( !strcmp( out[j], g_SkinWeapons[i].modelName ) )
+				dup = 1;
+		}
+		if( dup )
+			continue;
+		if( n < cap )
+			out[n++] = g_SkinWeapons[i].modelName;
+	}
+	return n;
+}
+
+int SkinModel_MenuWeaponCount( void )
+{
+	const char *names[64];
+	return MenuModels( names, 64 );
+}
+
+const char *SkinModel_MenuWeapon( int index )
+{
+	const char *names[64];
+	int n = MenuModels( names, 64 );
+	if( index < 0 || index >= n )
+		return NULL;
+	return names[index];
+}
+
+int SkinModel_MenuScan( const char *weapon )
+{
+	if( !weapon || !weapon[0] )
+		return 0;
+	SkinState &state = g_SkinStates[weapon];
+	ScanSkins( weapon, state, false );
+	return (int)state.entries.size();
+}
+
+const char *SkinModel_MenuSkin( const char *weapon, int index )
+{
+	if( !weapon || !weapon[0] )
+		return NULL;
+	SkinState &state = GetState( weapon );
+	if( index < 0 || index >= (int)state.entries.size() )
+		return NULL;
+	return state.entries[index].folder.c_str();
+}
+
+int SkinModel_MenuSelected( const char *weapon )
+{
+	if( !weapon || !weapon[0] )
+		return -1;
+	SkinState &state = GetState( weapon );
+	if( state.selected < 0 || state.selected >= (int)state.entries.size() )
+		return -1;
+	return state.selected;
+}
+
+void SkinModel_MenuSelect( const char *weapon, int index )
+{
+	if( !weapon || !weapon[0] )
+		return;
+	if( index < 0 )
+		ResetSkin( weapon );
+	else
+		SetSkinByNumber( weapon, index + 1 );
+}
+
+void SkinModel_MenuRefresh( const char *weapon )
+{
+	if( !weapon || !weapon[0] )
+		return;
+	g_SkinStates[weapon].dirty = true;
+	ScanSkins( weapon, g_SkinStates[weapon], false );
+}

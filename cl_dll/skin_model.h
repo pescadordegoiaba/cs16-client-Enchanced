@@ -24,4 +24,12 @@ int SkinModel_GetActiveViewModelIndex();
 
 const char *SkinModel_GetActiveViewModelPath();
 
+int SkinModel_MenuWeaponCount( void );
+const char *SkinModel_MenuWeapon( int index );
+int SkinModel_MenuScan( const char *weapon );
+const char *SkinModel_MenuSkin( const char *weapon, int index );
+int SkinModel_MenuSelected( const char *weapon );
+void SkinModel_MenuSelect( const char *weapon, int index );
+void SkinModel_MenuRefresh( const char *weapon );
+
 bool SkinModel_ApplyViewModelOverride(cl_entity_t *vm);

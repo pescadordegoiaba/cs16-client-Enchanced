@@ -45,6 +45,7 @@
 #include "draw_util.h"
 
 #include "skin_model.h"
+#include "skin_overlay.h"
 #include "hud_layout.h"
 #include "imgui_host.h"
 #include "imgui_menu.h"
@@ -291,6 +292,7 @@ void CHud :: Init( void )
 
 
 	SkinModel_RegisterCommands();
+	SkinOverlay_Init();
 	gEngfuncs.Con_Printf( "[skin_model] comandos registrados\n" );
 #ifdef __ANDROID__
 	HOOK_COMMAND_FUNC( "evdev_mouseopen", __CmdFunc_MouseSucksOpen );

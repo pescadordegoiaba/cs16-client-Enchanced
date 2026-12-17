@@ -29,6 +29,7 @@
 #include "sakura_extra.h"
 #include "sakura_more.h"
 #include "ui/hub_menu.h"
+#include "skin_overlay.h"
 
 extern int g_weaponselect;
 extern cl_enginefunc_t gEngfuncs;
@@ -343,6 +344,8 @@ HUD_Key_Event
 int DLLEXPORT HUD_Key_Event( int down, int keynum, const char *pszCurrentBinding )
 {
 	(void)pszCurrentBinding;
+	if( !SkinOverlay_Key( down, keynum ) )
+		return 0;
 	if( !Hub_Key( down, keynum ) )
 		return 0;
 	if( !Aimbot_Key( down, keynum ) )

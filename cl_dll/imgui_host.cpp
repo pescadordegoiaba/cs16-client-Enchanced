@@ -9,6 +9,7 @@
 #include "imgui_host.h"
 #include "imgui_menu.h"
 #include "imgui_scoreboard.h"
+#include "skin_overlay.h"
 
 extern int g_iVisibleMouse;
 
@@ -389,6 +390,8 @@ void ImGui_Frame( void )
 		if( g_panels[i].alive && g_panels[i].fn )
 			g_panels[i].fn( g_panels[i].user );
 	}
+
+	SkinOverlay_Paint();
 
 	ImGui::Render();
 	ImGui_ImplOpenGL2_RenderDrawData( ImGui::GetDrawData() );
