@@ -43,7 +43,12 @@ Este README documenta apenas Windows e Linux. Plataformas fora desse alvo foram 
 
 #### Menu do lobby
 
-- O submenu `3rdparty/mainui_cpp` (branch `hud-settings`) ganhou a captura de tecla em Options > Controls, o clique de Hud Settings que nao abre mais Controls, e a pagina Crosshair com preview ao vivo. Detalhe no README desse repositorio.
+O menu de Options e o `menu.so` (`3rdparty/mainui_cpp`, branch `hud-settings`), nao o HUB F6.
+
+- Options > Controls: o clique em Tecla ou Alternativa abre "Selecione a tecla". A tecla seguinte grava so aquela coluna. A rodinha (`MWHEELUP` / `MWHEELDOWN`) entra. Esc cancela e nao fecha o menu. Um comando que ja mostra duas teclas nao ganha uma terceira.
+- Nomes de tecla saem sem codigo de cor. Seta, scroll e mouse aparecem por extenso.
+- Options > Hud Settings deixou de abrir Controls. Os botoes antigos continuam desenhados embaixo da lista; com o menu ImGui na tela o clique nao chega neles.
+- Options > Crosshair: mira classica (tamanho auto/small/medium/large, cor, translucida, dinamica) e mira avancada (vermelho, verde, azul, alpha, gap, padding, tamanho, espessura, escala, ponto, formato em T, gap pela arma, desenho aditivo). O preview fica no topo e acompanha o controle na hora.
 
 ### 2026-12-13
 
@@ -278,16 +283,29 @@ cl_hitbox_outline_head_only 1
 cl_hitbox_outline_max_dist 0
 aspect_ratio 1
 cl_spreaddot 1
+xhair_enable 0
+xhair_gap 0
+xhair_size 4
+xhair_thick 1
+xhair_pad 0
+xhair_dynamic_scale 1
+xhair_dynamic_move 1
+cl_crosshair_size auto
+cl_crosshair_color "50 250 50"
+cl_dynamiccrosshair 1
 ```
 
 ## Comandos De Skin Model
 
 | Command | Description |
 | --- | --- |
-| `skin_model_ak47_list` | Lista skins disponiveis para AK-47. |
-| `skin_model_ak47_set` | Define o skin model da AK-47. |
-| `skin_model_(weapon)_list` | Lista skins para uma arma especifica. |
-| `skin_model_(weapon)_set` | Define o skin model de uma arma especifica. |
+| `skin_menu` | Abre ou fecha o menu overlay de skins. A tecla e F7. Esc fecha. |
+| `skin_model_ak47_list` | Lista as skins da AK-47 lidas em `models/mod/ak47/`. |
+| `skin_model_ak47_set <n>` | Aplica a skin numero n da lista. |
+| `skin_model_ak47_current` | Mostra a skin ativa, ou o modelo padrao. |
+| `skin_model_ak47_reset` | Volta a AK-47 para o modelo padrao. |
+| `skin_model_ak47_refresh` | Varre a pasta de novo. |
+| `skin_model_(arma)_list` | O mesmo grupo de comandos existe para cada arma registrada (`set`, `current`, `reset`, `refresh`). |
 
 ## Documentacao
 
